@@ -90,23 +90,23 @@ warning in the log.
 
 Nothing is logged unless asked for:
 
-```
+```sh
 ps-top --log                                   # info to ./ps-top.log
 ps-top --log=debug                             # debug to ./ps-top.log
 ps-top --log-file=/tmp/p.log                   # info to /tmp/p.log
 ps-top --log=help                              # list the levels
 ```
 
-| Level | Logs |
-|---|---|
-| `error` | ps-top or a view stops |
-| `warn` | ps-top carries on with less or suspect data: a skipped metric, a slow collection, counters reset at the source |
-| `info` | once per run: settings, connection, server, instruments enabled and restored, queries chosen, views; TUI messages and view changes |
-| `debug` | per collection and render: each query's SQL, rows and time, each render, each instrument changed |
+| Level   | Logs                                                                                                                               |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `error` | ps-top or a view stops                                                                                                             |
+| `warn`  | ps-top carries on with less or suspect data: a skipped metric, a slow collection, counters reset at the source                     |
+| `info`  | once per run: settings, connection, server, instruments enabled and restored, queries chosen, views; TUI messages and view changes |
+| `debug` | per collection and render: each query's SQL, rows and time, each render, each instrument changed                                   |
 
 Each level includes those above it. Records are text, one per line, e.g.:
 
-```
+```text
 time=2026-11-28T11:36:18.564+01:00 level=INFO msg="found disabled instruments" pattern=stage/sql/% disabled=151
 ```
 
@@ -117,9 +117,9 @@ time=2026-11-28T11:36:18.564+01:00 level=INFO msg="found disabled instruments" p
 
 ## Server setup and grants
 
-`performance_schema` must be enabled. It is on by default in MySQL and
-off by default in MariaDB. To enable it, set this in the server's
-configuration and restart the server:
+`performance_schema` must be enabled: ps-top stops with an error if it
+is not. It is on by default in MySQL and off by default in MariaDB. To
+enable it, set this in the server's configuration and restart the server:
 
 ```ini
 [mysqld]
@@ -139,16 +139,16 @@ The user ps-top connects as needs:
 
 ## Views
 
-| Name | Title | Shows |
-|---|---|---|
-| `table_io_latency` | Table I/O Latency | time spent on table operations, by table |
-| `table_io_ops` | Table I/O Ops | the number of table operations, by table |
-| `file_io_latency` | File I/O Latency | time spent on file I/O, by table or file |
-| `table_lock_latency` | Locks by Table Name | time spent waiting for table locks, by table |
-| `user_latency` | Activity by Username | connections, run and sleep times and statements, by user |
-| `mutex_latency` | Mutex Latency | time spent waiting for mutexes |
-| `stages_latency` | SQL Stage Latency | time spent in each SQL stage |
-| `memory_usage` | Memory Usage | memory in use, by memory area |
+| Name                 | Title                | Shows                                                    |
+| -------------------- | -------------------- | -------------------------------------------------------- |
+| `table_io_latency`   | Table I/O Latency    | time spent on table operations, by table                 |
+| `table_io_ops`       | Table I/O Ops        | the number of table operations, by table                 |
+| `file_io_latency`    | File I/O Latency     | time spent on file I/O, by table or file                 |
+| `table_lock_latency` | Locks by Table Name  | time spent waiting for table locks, by table             |
+| `user_latency`       | Activity by Username | connections, run and sleep times and statements, by user |
+| `mutex_latency`      | Mutex Latency        | time spent waiting for mutexes                           |
+| `stages_latency`     | SQL Stage Latency    | time spent in each SQL stage                             |
+| `memory_usage`       | Memory Usage         | memory in use, by memory area                            |
 
 A view whose table the server does not have is skipped, and ps-top says so.
 
@@ -161,22 +161,22 @@ Usage.
 
 ## Keys
 
-| Key | Action |
-|---|---|
-| `+` / `-` | redraw less or more often: the interval 1s longer or shorter, down to the collect interval |
-| Tab, Right / Shift-Tab, Left | next or previous view |
-| `w` / `W` | shorter or longer window: 5, 10, 30 or 60s |
-| `r` | show the difference over the window, or current values |
-| `a` | anonymise schema, table and user names, on or off |
-| `z` | reset: windows start again from now |
-| `h`, `?` | help, on or off |
-| `q`, Esc, Ctrl-C | quit |
-| Ctrl-Z | suspend: `fg` returns to ps-top |
+| Key                          | Action                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `+` / `-`                    | redraw less or more often: the interval 1s longer or shorter, down to the collect interval |
+| Tab, Right / Shift-Tab, Left | next or previous view                                                                      |
+| `w` / `W`                    | shorter or longer window: 5, 10, 30 or 60s                                                 |
+| `r`                          | show the difference over the window, or current values                                     |
+| `a`                          | anonymise schema, table and user names, on or off                                          |
+| `z`                          | reset: windows start again from now                                                        |
+| `h`, `?`                     | help, on or off                                                                            |
+| `q`, Esc, Ctrl-C             | quit                                                                                       |
+| Ctrl-Z                       | suspend: `fg` returns to ps-top                                                            |
 
 ## Tested versions
 
 | Server  | Versions             |
-|---------|----------------------|
+| ------- | -------------------- |
 | MySQL   | 8.0, 8.4, 9.7, 26.10 |
 | MariaDB | 10.6, 11.8, 12.3     |
 

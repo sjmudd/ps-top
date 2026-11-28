@@ -24,6 +24,7 @@ fi
 
 for image in "${images[@]}"; do
 	export CONTAINER_IMAGE=$image
+	# shellcheck disable=SC2016 # expanded in the container, not here
 	case $image in
 	mysql:*) export CONTAINER_HEALTHCHECK='mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' ;;
 	*) unset CONTAINER_HEALTHCHECK ;;

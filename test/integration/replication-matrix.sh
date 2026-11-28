@@ -13,7 +13,7 @@
 # the servers.
 set -uo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit
 
 : "${MATRIX_IMAGES:=mysql:8.0 mysql:8.4 mysql:9.7 mysql:26.10 mariadb:10.6 mariadb:11.8 mariadb:12.3}"
 : "${MATRIX_OUT:=$PWD/replication-matrix.out}"

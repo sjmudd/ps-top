@@ -25,7 +25,11 @@ services:
       # No single admin binary works on both images (mariadb-admin vs
       # mysqladmin) and neither image bakes in its own healthcheck, so this
       # is a variable like CONTAINER_IMAGE rather than an engine branch.
-      test: ["CMD-SHELL", "${CONTAINER_HEALTHCHECK:-healthcheck.sh --connect --innodb_initialized}"]
+      test:
+        [
+          "CMD-SHELL",
+          "${CONTAINER_HEALTHCHECK:-healthcheck.sh --connect --innodb_initialized}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 30

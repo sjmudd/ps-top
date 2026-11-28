@@ -1,0 +1,5 @@
+---
+# Pinning Debian package versions in the test images breaks with each point
+# release: the images are rebuilt on current packages on purpose.
+ignored:
+  - DL3008

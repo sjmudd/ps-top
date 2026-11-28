@@ -21,7 +21,11 @@ x-server: &server
     - ./conf.d:/etc/mysql/conf.d:ro
     - ./initdb:/docker-entrypoint-initdb.d:ro
   healthcheck:
-    test: ["CMD-SHELL", "${CONTAINER_HEALTHCHECK:-healthcheck.sh --connect --innodb_initialized}"]
+    test:
+      [
+        "CMD-SHELL",
+        "${CONTAINER_HEALTHCHECK:-healthcheck.sh --connect --innodb_initialized}",
+      ]
     interval: 5s
     timeout: 5s
     retries: 30
