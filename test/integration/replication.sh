@@ -122,6 +122,7 @@ version_at_least() {
 up() {
 	local args=""
 	if [ "$engine" = mysql ]; then
+		# shellcheck disable=SC2016 # expanded in the container, not here
 		export CONTAINER_HEALTHCHECK='mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"'
 		[ "$GTID" = on ] && args="--gtid-mode=ON --enforce-gtid-consistency=ON"
 	fi
@@ -175,6 +176,7 @@ up() {
 	local pos file offset gtids
 	if [ "$GTID" = on ]; then
 		if [ "$engine" = mysql ]; then
+			# shellcheck disable=SC1003 # deletes newlines and backslashes
 			gtids=$(val source "SELECT @@GLOBAL.gtid_executed" | tr -d '\n\\')
 			pos="SET GLOBAL gtid_purged = '$gtids'"
 			if [ $new = 1 ]; then

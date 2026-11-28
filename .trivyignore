@@ -1,0 +1,4 @@
+# test/integration/load/sysbench/Dockerfile runs one sysbench command and
+# exits: there is nothing for a HEALTHCHECK to check.
+AVD-DS-0026
+DS-0026

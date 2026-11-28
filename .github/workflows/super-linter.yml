@@ -10,18 +10,20 @@ on:
     branches: ["master", "main"]
   pull_request:
 
+# Actions are pinned by commit: actions/checkout v7.0.1, actions/setup-go
+# v7.1.0 (both node24), super-linter/super-linter v9.0.0.
 jobs:
   prechecks:
     name: Go pre-checks (vet & test)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version: "1.26"
 
@@ -37,12 +39,12 @@ jobs:
     needs: prechecks
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version: "1.26"
 
@@ -65,21 +67,32 @@ jobs:
       statuses: write
     steps:
       - name: Checkout
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # super-linter uses the git history to find the files changed.
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Run Super-Linter
-        uses: github/super-linter@v4
+        uses: super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFAULT_BRANCH: master
-          # Enable all linters but skip GO (handled by prechecks).
-          VALIDATE: true
+          # No summary comment on pull requests: the results show as checks,
+          # and the token has no pull-requests: write.
+          ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
+          # Every linter runs except these.
+          # Go: the prechecks and golangci-lint jobs.
           VALIDATE_GO: false
-          # Disable zizmor linter (requires pinned hashes, too strict).
+          VALIDATE_GO_MODULES: false
+          VALIDATE_GO_RELEASER: false
+          # zizmor: too strict for this workflow.
           VALIDATE_GITHUB_ACTIONS_ZIZMOR: false
-          # Disable jscpd duplicate code detection (too strict for test files).
+          # jscpd: duplicate code detection, too strict for test files.
           VALIDATE_JSCPD: false
-          # Disable biome format for local Claude settings file.
+          # Biome format: local editor settings files.
           VALIDATE_BIOME_FORMAT: false
+          # SQLFluff: docs/schema holds server schema dumps, not code.
+          VALIDATE_SQLFLUFF: false
+          # textlint: writing style rules.
+          VALIDATE_NATURAL_LANGUAGE: false

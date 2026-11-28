@@ -1,20 +1,17 @@
 # ps-top integration test harness
 
-Runs a real MariaDB/MySQL server in Docker, loads it (sysbench, or the Go
-loadgen fallback on MySQL 9.x), and validates ps-top against it. Isolated
+Runs a real MariaDB/MySQL server in Docker and loads it (sysbench, or the
+Go loadgen fallback on MySQL 9.x), to run ps-top against. Isolated
 project/network (`ps-top-test`, `ps-top-test-net`) — does not touch other
 containers on the host.
 
 ## Usage
 
-```
+```sh
 make integration-up      # start db, wait for healthcheck
 make integration-load    # sysbench prepare + run (~3 min default)
-make integration-test    # go test -tags=integration ./app/...
 make integration-down    # stop and remove
 ```
-
-Or the full cycle: `make integration-full`.
 
 ## Config (env vars)
 
@@ -23,8 +20,8 @@ Or the full cycle: `make integration-full`.
 - `CONTAINER_ROOT_PASSWORD` — root password (default `rootpw`).
 - `CONTAINER_HEALTHCHECK` — command to check readiness (default
   `healthcheck.sh --connect --innodb_initialized`, MariaDB's helper). For
-  MySQL images, which don't ship that helper: `mysqladmin ping -h 127.0.0.1
-  -uroot -p"$MYSQL_ROOT_PASSWORD"`.
+  MySQL images, which don't ship that helper:
+  `mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"`.
 - `SYSBENCH_DB_USER` / `SYSBENCH_DB_PASSWORD` — sysbench's db user (default
   `sysbench` / `sysbenchpw`), scoped to the `sbtest` database only.
 - `SYSBENCH_SCRIPT` — sysbench Lua script (default `oltp_read_write`).
@@ -36,18 +33,13 @@ Or the full cycle: `make integration-full`.
   `mysql_native_password` was removed entirely and the sysbench Docker
   image's client library can't speak `caching_sha2_password` at all - see
   "Running against MySQL 9.x" below.
-- `PSTOP_TEST_MAX_WAIT_SECONDS` — per-view max seconds `TestViewsRenderRealData`
-  polls for a non-zero metric before failing (default 20).
-- `PSTOP_TEST_LIVE_SAMPLES` — number of one-second samples
-  `TestTableIoLatencyUpdatesLive` takes while checking the screen actually
-  refreshes (default 5).
 
 The ps-top monitoring user (`ps_top_monitor` / `pstoppw`, created in
 `initdb/01-pstop-user.sh`) has exactly the grants README.md documents ps-top
 needing: `SELECT` on `performance_schema.*`, `UPDATE` on
-`setup_instruments`, and `PROCESS`. This is the user the integration
-tests, and any manual `./ps-top` run against the container, should connect
-as — it exercises the realistic restricted-grant case, not root.
+`setup_instruments`, and `PROCESS`. This is the user any `./ps-top` run
+against the container should connect as — it exercises the realistic
+restricted-grant case, not root.
 
 The script uses each engine's default auth plugin: `mysql_native_password`
 on MariaDB, `caching_sha2_password` on MySQL. ps-top's Go driver supports
@@ -55,14 +47,14 @@ both.
 
 ## Manual exploration
 
-```
+```sh
 ./ps-top --host=127.0.0.1 --port=${CONTAINER_HOST_PORT:-3307} \
   --user=ps_top_monitor --password=pstoppw
 ```
 
 ## Running against MySQL instead of MariaDB
 
-```
+```sh
 CONTAINER_IMAGE=mysql:8.4 \
 CONTAINER_HEALTHCHECK='mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' \
 COMPOSE_EXTRA_FILE=test/integration/docker-compose.mysql.yml \
@@ -82,13 +74,12 @@ still can't speak that plugin, so sysbench itself cannot connect at all on
 invalid startup flag and will prevent the server starting); use the Go
 load generator instead:
 
-```
+```sh
 CONTAINER_IMAGE=mysql:9.7 \
 CONTAINER_HEALTHCHECK='mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' \
   make integration-up
 
 LOAD_DRIVER=go make integration-load
-make integration-test
 ```
 
 ## Replication: a source and two replicas
@@ -100,7 +91,7 @@ replication from `source` to `replica1` and `replica2`. It shows what
 replication threads look like in the processlist: Binlog Dump threads on the
 source, from two hosts, and the I/O, SQL and worker threads on each replica.
 
-```
+```sh
 make repl-up CONTAINER_IMAGE=mysql:8.4 GTID=on
 make repl-load      # Go load generator on the source, LOAD_SECONDS (30)
 make repl-capture   # SHOW PROCESSLIST, performance_schema and INFORMATION_SCHEMA processlists
@@ -139,7 +130,7 @@ locally and by `repl_admin` locally and remotely, and on MySQL
 states, captures the processlists and stops the servers. It writes one log
 per run and `summary.txt` to `MATRIX_OUT`:
 
-```
+```sh
 make repl-matrix
 make repl-matrix MATRIX_IMAGES="mysql:8.4 mariadb:12.3" MATRIX_OUT=/some/dir
 ```
