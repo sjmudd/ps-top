@@ -4,4 +4,5 @@ cmd/ps-top/ps-top
 .DS_Store
 cmd/.DS_Store
 /ps-top
+/coverage.out
 test/integration/replication-matrix.out/
