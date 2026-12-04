@@ -8,6 +8,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 // TestSetup checks which levels each flag combination enables, and which
@@ -57,6 +59,31 @@ func TestSetup(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestDriverLogger checks that after Setup a parsed DSN logs through slog,
+// at warn, and not to stderr.
+func TestDriverLogger(t *testing.T) {
+	t.Chdir(t.TempDir())
+	keepDefault(t)
+	if err := parse(t, "--log=warn").Setup(); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := mysql.ParseDSN("u:p@tcp(member1:3306)/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := cfg.Logger.(driverLogger); !ok {
+		t.Fatalf("parsed DSN logger is %T, want driverLogger", cfg.Logger)
+	}
+	cfg.Logger.Print("closing connection:", io.EOF)
+	b, err := os.ReadFile(DefaultFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `level=WARN msg="mysql driver" text="closing connection: EOF"`; !strings.Contains(string(b), want) {
+		t.Errorf("log holds %q, want %q", b, want)
 	}
 }
 

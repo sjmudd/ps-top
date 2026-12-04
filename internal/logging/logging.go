@@ -22,6 +22,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 // DefaultFile is --log-file's default.
@@ -78,10 +80,17 @@ func (f *Flags) HelpWanted() bool { return f.level.help }
 // Setup makes slog's default logger write to the --log-file at the --log
 // level if either flag was given, and discard everything otherwise. It
 // returns an error for an unknown --log value or a file it cannot open.
+//
+// go-sql-driver's messages go to slog too, at warn, so they never reach
+// stderr over a TUI. The driver copies its logger into each Config it
+// parses, so Setup must run before any DSN is parsed.
 func (f *Flags) Setup() error {
 	l := f.level
 	if l.bad != "" {
 		return fmt.Errorf("--log=%s: not one of debug, info, warn, error, false or help", l.bad)
+	}
+	if err := mysql.SetLogger(driverLogger{}); err != nil {
+		return fmt.Errorf("driver logger: %w", err)
 	}
 	if l.off || (!l.given && !f.file.given) {
 		slog.SetDefault(slog.New(slog.DiscardHandler))
@@ -97,6 +106,15 @@ func (f *Flags) Setup() error {
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(file, &slog.HandlerOptions{Level: level})))
 	return nil
+}
+
+// driverLogger is go-sql-driver's Logger, writing to slog's default logger
+// at warn, e.g. Print("closing connection:", io.EOF) logs
+// level=WARN msg="mysql driver" text="closing connection: EOF".
+type driverLogger struct{}
+
+func (driverLogger) Print(v ...any) {
+	slog.Warn("mysql driver", "text", strings.TrimSpace(fmt.Sprintln(v...)))
 }
 
 // levelValue is the --log flag: a boolean flag, so --log alone is
